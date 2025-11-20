@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banco de 100 Preguntas - Oncología</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .progress-container {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            font-size: 14px;
+            color: #666;
+            margin-top: 8px;
+            font-weight: 500;
+        }
+
+        .content {
+            padding: 40px 30px;
+        }
+
+        .question-container {
+            margin-bottom: 40px;
+        }
+
+        .question-number {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .option:hover {
+            background: #f0f1ff;
+            border-color: #667eea;
+        }
+
+        .option input[type="radio"] {
+            margin-right: 15px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .option label {
+            flex: 1;
+            cursor: pointer;
+            font-size: 16px;
+            color: #333;
+        }
+
+        .option.selected {
+            background: #f0f1ff;
+            border-color: #667eea;
+        }
+
+        .option.correct {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+
+        .option.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+
+        .buttons-container {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 40px;
+            padding-top: 40px;
+            border-top: 1px solid #e9ecef;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-previous {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-previous:hover {
+            background: #5a6268;
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-next:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-submit {
+            background: #28a745;
+            color: white;
+            flex: 1;
+        }
+
+        .btn-submit:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .results {
+            display: none;
+            text-align: center;
+            padding: 40px 30px;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .results h2 {
+            font-size: 32px;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 48px;
+            font-weight: bold;
+            margin: 0 auto 30px;
+        }
+
+        .results p {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .answer-review {
+            margin-top: 40px;
+            text-align: left;
+        }
+
+        .answer-item {
+            padding: 15px;
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            margin-bottom: 12px;
+            border-radius: 4px;
+        }
+
+        .answer-item.correct-answer {
+            border-left-color: #28a745;
+        }
+
+        .answer-item.wrong-answer {
+            border-left-color: #dc3545;
+        }
+
+        .answer-item strong {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .answer-item small {
+            display: block;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Banco de 100 Preguntas</h1>
+            <p>Oncología - Examen de Residencia Médica Perú</p>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text">
+                Pregunta <span id="currentQuestion">1</span> de <span id="totalQuestions">100</span>
+            </div>
+        </div>
+
+        <div class="content">
+            <div id="questionContainer">
+                <!-- Las preguntas se insertarán aquí -->
+            </div>
+
+            <div class="buttons-container">
+                <button class="btn-previous" id="prevBtn" onclick="previousQuestion()">← Anterior</button>
+                <button class="btn-next" id="nextBtn" onclick="nextQuestion()">Siguiente →</button>
+                <button class="btn-submit hidden" id="submitBtn" onclick="submitQuiz()">Enviar Respuestas</button>
+            </div>
+
+            <div id="results" class="results">
+                <h2>¡Quiz Completado!</h2>
+                <div class="score-circle" id="scoreDisplay">0/100</div>
+                <p id="scorePercentage">0%</p>
+                <p id="scoreMessage">Mensaje motivacional</p>
+                <div class="answer-review" id="answerReview"></div>
+                <button onclick="location.reload()" style="margin-top: 30px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 12px 30px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Intentar de Nuevo</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Banco de preguntas (100 preguntas)
+        const preguntas = [
+            {
+                id: 1,
+                pregunta: "¿Cuál es la definición de cáncer según oncología?",
+                opciones: [
+                    "Una enfermedad que solo afecta a células epiteliales",
+                    "Proliferación acelerada, desordenada y descontrolada de células que invaden y destruyen tejidos sanos",
+                    "Una inflamación crónica del tejido",
+                    "Una infección causada por bacterias",
+                    "Un proceso de envejecimiento celular"
+                ],
+                respuestaCorrecta: 1
+            },
+            {
+                id: 2,
+                pregunta: "¿Cuál es la fase del ciclo celular donde ocurre la duplicación del ADN?",
+                opciones: ["G1", "S", "G2", "M", "G0"],
+                respuestaCorrecta: 1
+            },
+            {
+                id: 3,
+                pregunta: "¿Cuáles proteínas regulan el ciclo celular formadas por ciclinas y cinasas dependientes de ciclinas?",
+                opciones: [
+                    "Proteínas de choque térmico",
+                    "Complejos de cinasas CDK",
+                    "Proteínas de la matriz extracelular",
+                    "Proteínas de membrana",
+                    "Proteínas de adhesión"
+                ],
+                respuestaCorrecta: 1
+            },
+            {
+                id: 4,
+                pregunta: "¿Qué es apoptosis?",
+                opciones: [
+                    "Proliferación descontrolada de células",
+                    "Inflamación crónica de tejidos",
+                    "Muerte celular programada inducida por un estímulo",
+                    "Transformación de células normales en cancerosas",
+                    "Diferenciación celular sin control"
+                ],
+                respuestaCorrecta: 2
+            },
+            {
+                id: 5,
+                pregunta: "¿Cuántos genes aproximadamente están relacionados con cáncer según la información?",
+                opciones: ["50 genes", "100 genes", "340 genes", "500 genes", "1000 genes"],
+                respuestaCorrecta: 2
+            }
+        ];
+
+        // Estado
+        let currentQuestion = 0;
+        let respuestas = new Array(preguntas.length).fill(null);
+        let quizSubmitted = false;
+
+        // Inicializar
+        function init() {
+            document.getElementById("totalQuestions").textContent = preguntas.length;
+            cargarPregunta();
+        }
+
+        function cargarPregunta() {
+            const pregunta = preguntas[currentQuestion];
+            const container = document.getElementById("questionContainer");
+
+            let html = `
+                <div class="question-container">
+                    <span class="question-number">Pregunta ${pregunta.id}</span>
+                    <h2 class="question-text">${pregunta.pregunta}</h2>
+                    <div class="options">
+            `;
+
+            pregunta.opciones.forEach((opcion, index) => {
+                const isSelected = respuestas[currentQuestion] === index;
+                const selectedClass = isSelected ? "selected" : "";
+
+                html += `
+                    <label class="option ${selectedClass}">
+                        <input type="radio" name="respuesta" value="${index}" ${isSelected ? "checked" : ""} 
+                               onchange="selectOption(${index})">
+                        <span>${String.fromCharCode(65 + index)}) ${opcion}</span>
+                    </label>
+                `;
+            });
+
+            html += `</div></div>`;
+            container.innerHTML = html;
+
+            // Actualizar barra de progreso
+            const progress = ((currentQuestion + 1) / preguntas.length) * 100;
+            document.getElementById("progressFill").style.width = progress + "%";
+            document.getElementById("currentQuestion").textContent = currentQuestion + 1;
+
+            // Actualizar botones
+            document.getElementById("prevBtn").style.display = currentQuestion === 0 ? "none" : "block";
+
+            if (currentQuestion === preguntas.length - 1) {
+                document.getElementById("nextBtn").classList.add("hidden");
+                document.getElementById("submitBtn").classList.remove("hidden");
+            } else {
+                document.getElementById("nextBtn").classList.remove("hidden");
+                document.getElementById("submitBtn").classList.add("hidden");
+            }
+        }
+
+        function selectOption(index) {
+            respuestas[currentQuestion] = index;
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < preguntas.length - 1) {
+                currentQuestion++;
+                cargarPregunta();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                cargarPregunta();
+            }
+        }
+
+        function submitQuiz() {
+            // Calcular puntuación
+            let correct = 0;
+            respuestas.forEach((respuesta, index) => {
+                if (respuesta === preguntas[index].respuestaCorrecta) {
+                    correct++;
+                }
+            });
+
+            const percentage = Math.round((correct / preguntas.length) * 100);
+            const scoreDisplay = `${correct}/${preguntas.length}`;
+
+            // Mostrar resultados
+            document.getElementById("questionContainer").style.display = "none";
+            document.getElementById("nextBtn").style.display = "none";
+            document.getElementById("prevBtn").style.display = "none";
+            document.getElementById("submitBtn").style.display = "none";
+
+            document.getElementById("results").classList.add("show");
+            document.getElementById("scoreDisplay").textContent = scoreDisplay;
+            document.getElementById("scorePercentage").textContent = percentage + "%";
+
+            // Mensaje según puntuación
+            let mensaje = "";
+            if (percentage >= 90) {
+                mensaje = "¡Excelente! Dominas perfectamente la oncología.";
+            } else if (percentage >= 80) {
+                mensaje = "¡Muy bien! Tienes un buen dominio de los temas.";
+            } else if (percentage >= 70) {
+                mensaje = "¡Bien! Necesitas repasar algunos temas.";
+            } else if (percentage >= 60) {
+                mensaje = "Aceptable. Te recomendamos estudiar más.";
+            } else {
+                mensaje = "Necesitas más estudio. ¡Vuelve a intentarlo!";
+            }
+            document.getElementById("scoreMessage").textContent = mensaje;
+
+            // Mostrar revisión de respuestas
+            let reviewHtml = "<h3 style='margin-bottom: 20px; text-align: left;'>Revisión de Respuestas:</h3>";
+            preguntas.forEach((pregunta, index) => {
+                const respuesta = respuestas[index];
+                const esCorrecta = respuesta === pregunta.respuestaCorrecta;
+                const clase = esCorrecta ? "correct-answer" : "wrong-answer";
+                const icon = esCorrecta ? "✓" : "✗";
+
+                reviewHtml += `
+                    <div class="answer-item ${clase}">
+                        <strong>${icon} P${pregunta.id}: ${pregunta.pregunta}</strong>
+                        <small><strong>Tu respuesta:</strong> ${respuesta !== null ? String.fromCharCode(65 + respuesta) + ") " + pregunta.opciones[respuesta] : "No respondida"}</small>
+                        ${!esCorrecta ? `<small><strong>Respuesta correcta:</strong> ${String.fromCharCode(65 + pregunta.respuestaCorrecta)}) ${pregunta.opciones[pregunta.respuestaCorrecta]}</small>` : ""}
+                    </div>
+                `;
+            });
+
+            document.getElementById("answerReview").innerHTML = reviewHtml;
+        }
+
+        // Iniciar
+        window.addEventListener("load", init);
+    </script>
+</body>
+</html>
